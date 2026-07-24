@@ -35,6 +35,27 @@ curl -fL \
   -o ~/.codex/prompts/ext_2026_07_24_port.md
 ```
 
+## Create a `codexx` alias
+
+To launch the modified configuration with the shorter `codexx` command, add this alias to your shell configuration:
+
+```sh
+alias codexx="codex -c 'model_instructions_file=\"~/.codex/prompts/ext_2026_07_24_port.md\"'"
+```
+
+For zsh, add it to `~/.zshrc`, then reload the file:
+
+```sh
+source ~/.zshrc
+```
+
+For Bash, add it to `~/.bashrc`, then run `source ~/.bashrc`. You can then use `codexx` anywhere you would normally use `codex`, including with additional arguments:
+
+```sh
+codexx
+codexx exec "Explain this repository"
+```
+
 ## Run non-interactively
 
 The same override works with `codex exec`:
