@@ -5,46 +5,83 @@ This repository contains two model-instructions snapshots for comparing Codex CL
 - `codex_2026_07_24_original.md` is the default base-instructions file from the OpenAI Codex repository on July 24, 2026.
 - `ext_2026_07_24_port.md` is an alternative prompt port adapted for Codex, with source-specific tool names, product references, model information, and environment data translated or removed.
 
+[View the full instruction diff](codex_2026_07_24_original_to_ext_2026_07_24_port.diff).
+
 Codex already supports loading base instructions from a local file. You do not need to download or compile a custom executable.
 
-## Run interactively
+## Quick start
 
-From any directory, start Codex with the ported prompt:
+Download the ported prompt into your Codex configuration directory:
 
 ```sh
-codex -c 'model_instructions_file="/absolute/path/to/codexplusplus/ext_2026_07_24_port.md"'
+mkdir -p ~/.codex/prompts
+wget -O ~/.codex/prompts/ext_2026_07_24_port.md \
+  https://raw.githubusercontent.com/jtippett/codexplusplus/main/ext_2026_07_24_port.md
 ```
 
-Replace the example with the absolute path to your local clone.
+Then start Codex with the override:
+
+```sh
+codex -c 'model_instructions_file="~/.codex/prompts/ext_2026_07_24_port.md"'
+```
+
+Codex expands `~`, so an absolute path is not required.
+
+If `wget` is unavailable, use:
+
+```sh
+curl -fL \
+  https://raw.githubusercontent.com/jtippett/codexplusplus/main/ext_2026_07_24_port.md \
+  -o ~/.codex/prompts/ext_2026_07_24_port.md
+```
 
 ## Run non-interactively
 
 The same override works with `codex exec`:
 
 ```sh
-codex -c 'model_instructions_file="/absolute/path/to/codexplusplus/ext_2026_07_24_port.md"' exec "Explain this repository"
+codex -c 'model_instructions_file="~/.codex/prompts/ext_2026_07_24_port.md"' exec "Explain this repository"
 ```
 
 ## Compare with the Codex baseline
 
-Run the same task once with each file:
+Download the baseline prompt:
 
 ```sh
-codex -c 'model_instructions_file="/absolute/path/to/codexplusplus/codex_2026_07_24_original.md"' exec "Your evaluation task"
+wget -O ~/.codex/prompts/codex_2026_07_24_original.md \
+  https://raw.githubusercontent.com/jtippett/codexplusplus/main/codex_2026_07_24_original.md
+```
+
+Then run the same task once with each file:
+
+```sh
+codex -c 'model_instructions_file="~/.codex/prompts/codex_2026_07_24_original.md"' exec "Your evaluation task"
 ```
 
 ```sh
-codex -c 'model_instructions_file="/absolute/path/to/codexplusplus/ext_2026_07_24_port.md"' exec "Your evaluation task"
+codex -c 'model_instructions_file="~/.codex/prompts/ext_2026_07_24_port.md"' exec "Your evaluation task"
 ```
 
 Use a fresh session for each run so earlier conversation context does not affect the comparison.
+
+## Run from a clone
+
+Relative paths also work. Codex resolves them against its effective working directory:
+
+```sh
+git clone https://github.com/jtippett/codexplusplus.git
+cd codexplusplus
+codex -c 'model_instructions_file="ext_2026_07_24_port.md"'
+```
+
+If you start Codex from another directory, use the home-relative path from the quick start or point the override at the file relative to that directory.
 
 ## Make the override persistent
 
 To use the ported prompt by default, add this to `~/.codex/config.toml`:
 
 ```toml
-model_instructions_file = "/absolute/path/to/codexplusplus/ext_2026_07_24_port.md"
+model_instructions_file = "~/.codex/prompts/ext_2026_07_24_port.md"
 ```
 
 Remove that line to return to Codex's built-in model instructions. A command-line `-c` override applies only to that invocation.
