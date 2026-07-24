@@ -1,0 +1,64 @@
+# Codex++ prompt experiment
+
+This repository contains two model-instructions snapshots for comparing Codex CLI behavior:
+
+- `codex_2026_07_24_original.md` is the default base-instructions file from the OpenAI Codex repository on July 24, 2026.
+- `ext_2026_07_24_port.md` is an alternative prompt port adapted for Codex, with source-specific tool names, product references, model information, and environment data translated or removed.
+
+Codex already supports loading base instructions from a local file. You do not need to download or compile a custom executable.
+
+## Run interactively
+
+From any directory, start Codex with the ported prompt:
+
+```sh
+codex -c 'model_instructions_file="/absolute/path/to/codexplusplus/ext_2026_07_24_port.md"'
+```
+
+Replace the example with the absolute path to your local clone.
+
+## Run non-interactively
+
+The same override works with `codex exec`:
+
+```sh
+codex -c 'model_instructions_file="/absolute/path/to/codexplusplus/ext_2026_07_24_port.md"' exec "Explain this repository"
+```
+
+## Compare with the Codex baseline
+
+Run the same task once with each file:
+
+```sh
+codex -c 'model_instructions_file="/absolute/path/to/codexplusplus/codex_2026_07_24_original.md"' exec "Your evaluation task"
+```
+
+```sh
+codex -c 'model_instructions_file="/absolute/path/to/codexplusplus/ext_2026_07_24_port.md"' exec "Your evaluation task"
+```
+
+Use a fresh session for each run so earlier conversation context does not affect the comparison.
+
+## Make the override persistent
+
+To use the ported prompt by default, add this to `~/.codex/config.toml`:
+
+```toml
+model_instructions_file = "/absolute/path/to/codexplusplus/ext_2026_07_24_port.md"
+```
+
+Remove that line to return to Codex's built-in model instructions. A command-line `-c` override applies only to that invocation.
+
+## What the override changes
+
+`model_instructions_file` replaces the selected model's base instructions. Codex still supplies the real tool schemas and its dynamic context, including permissions, sandbox policy, AGENTS.md, skills, apps, plugins, collaboration mode, and current environment information.
+
+The port maps external agent concepts to Codex equivalents such as:
+
+- `Bash`, `Read`, `Edit`, and `Write` to `exec_command` and `apply_patch`
+- task tracking to `update_plan`
+- subagents to conditional `spawn_agent` usage
+- skills and web tools to Codex's available skill and web mechanisms
+- repository guidance to `AGENTS.md`
+
+The override was validated with `codex-cli 0.145.0`.
